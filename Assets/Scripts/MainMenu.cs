@@ -15,9 +15,13 @@ public class MainMenu : MonoBehaviour {
 		if (Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Return))
 		{
 			SceneManager.LoadScene("Game");
-		} else if (Input.GetKeyDown(KeyCode.Escape))
+		}
+#if !UNITY_WEBGL
+		// Quitting in a browser would leave a dead canvas on the page
+		else if (Input.GetKeyDown(KeyCode.Escape))
 		{
 			Application.Quit();
 		}
+#endif
 	}
 } 
