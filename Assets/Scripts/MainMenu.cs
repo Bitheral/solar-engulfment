@@ -8,6 +8,9 @@ public class MainMenu : MonoBehaviour {
 	void Start()
 	{
 		Time.timeScale = 1;
+#if UNITY_WEBGL
+		GameObject.Find("Exit").SetActive(false); // "Press Esc to quit game"
+#endif
 	}
 
 	private void Update()

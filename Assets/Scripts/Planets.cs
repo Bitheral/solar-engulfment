@@ -9,6 +9,7 @@ public class Planets : MonoBehaviour
 	private ScrollingTexture quad;
 	private PlayerController player;
 	private QuickSpawner spawner;
+	private bool saved;
 
 	void Start()
 	{
@@ -30,6 +31,13 @@ public class Planets : MonoBehaviour
 
 	private void OnTriggerEnter2D(Collider2D other)
 	{
+		// A planet has two colliders, so the ship can touch it twice at once
+		if (saved || !other.CompareTag("Player"))
+		{
+			return;
+		}
+
+		saved = true;
 		int randomSecs = Random.Range(0, 10);
 		
 		player.planets += 1;

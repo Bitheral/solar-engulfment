@@ -8,3 +8,7 @@
 
 # Local build log
 /webbuild.log
+
+# Commercial font, not ours to share. Keep the folder and its .meta files locally.
+/Assets/Fonts/Axiforma/
+/Assets/Fonts/Axiforma.meta

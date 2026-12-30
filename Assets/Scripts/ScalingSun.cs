@@ -7,7 +7,6 @@ public class ScalingSun : MonoBehaviour
 
 	private Transform sun;
 	private Vector3 scaleIncrease;
-	private Vector3 sunPosition;
 
 	private ScrollingTexture quad;
 	
@@ -22,13 +21,10 @@ public class ScalingSun : MonoBehaviour
 	void Update ()
 	{
 		scaleIncrease = sun.localScale;
-		sunPosition = sun.position;
 
 		scaleIncrease.x += (quad.speed * 0.5f) * Time.deltaTime;
 		scaleIncrease.y += (quad.speed * 0.5f) * Time.deltaTime;
-		sunPosition.x -= quad.materialOffset.x * (Mathf.Pow(quad.speed,2) * 10f) * Time.deltaTime;
 		
-		sun.position = sunPosition;
 		sun.localScale = scaleIncrease;
 	}
 }
