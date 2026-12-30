@@ -18,14 +18,12 @@ public class ScrollingTexture : MonoBehaviour
 	void Start ()
 	{
 		player = GameObject.Find("Player");
+		material = GetComponent<MeshRenderer>().material;
 	}
 	
 	// Update is called once per frame
 	void Update ()
 	{
-		MeshRenderer mr = GetComponent<MeshRenderer>();
-		material = mr.material;
-		
 		playerPos = player.transform.position;
 
 		materialOffset = material.mainTextureOffset;

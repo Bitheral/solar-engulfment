@@ -26,10 +26,21 @@ public class Powerup : MonoBehaviour
 
 		this.transform.position = powerupPos;
 
+		// Missed, and well past the left edge of any screen
+		if (powerupPos.x < -20)
+		{
+			Destroy(this.gameObject);
+		}
+
 	}
 
 	private void OnTriggerEnter2D(Collider2D other)
 	{
+		if (!other.CompareTag("Player"))
+		{
+			return;
+		}
+
 		int randomSecs = Random.Range(0, 10);
 		
 		Destroy(this.gameObject);

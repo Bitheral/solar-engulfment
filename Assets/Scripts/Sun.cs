@@ -15,7 +15,7 @@ public class Sun : MonoBehaviour
 	void Start ()
 	{
 		player = GameObject.Find("Player").GetComponent<PlayerController>();
-		playerUI = player.transform.GetChild(0).gameObject;
+		playerUI = player.hud.gameObject;
 		ui = GameObject.Find("UI");
 		Transform buttons = ui.transform.GetChild(3);
 
@@ -35,7 +35,7 @@ public class Sun : MonoBehaviour
 	
 	// Update is called once per frame
 	void Update () {
-		if (player.health <= 0 || colony.enabled)
+		if (score.enabled)
 		{
 			if (Input.GetKeyDown(KeyCode.Escape))
 			{
@@ -51,13 +51,9 @@ public class Sun : MonoBehaviour
 
 	private void OnTriggerEnter2D(Collider2D other)
 	{
-		Debug.Log(other.gameObject.tag);
-
 		if (other.gameObject.tag.Equals("Planet"))
 		{
 			Destroy(other.gameObject);
-			Time.timeScale = 0.00000001f;
-			score.text = "Score: " + player.planets;
 			colony.enabled = true;
 			endGame();
 		}
@@ -70,8 +66,6 @@ public class Sun : MonoBehaviour
 			player.health--;
 			if (player.health <= 0)
 			{
-				Time.timeScale = 0.00000001f;
-				score.text = "Score: " + player.planets;
 				death.enabled = true;
 				endGame();
 			}
@@ -80,6 +74,12 @@ public class Sun : MonoBehaviour
 
 	void endGame()
 	{
+		int best = Mathf.Max(player.planets, PlayerPrefs.GetInt("Best"));
+		PlayerPrefs.SetInt("Best", best);
+		PlayerPrefs.Save();
+
+		Time.timeScale = 0.00000001f;
+		score.text = "Score: " + player.planets + "   Best: " + best;
 		playerUI.SetActive(false);
 		score.enabled = true;
 		enter.enabled = true;

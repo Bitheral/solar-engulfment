@@ -8,6 +8,7 @@ public class PlayerController : MonoBehaviour
 {
 
 	private float speed;
+	private float regen;
 
 	public int health = 100;
 	public int planets;
@@ -16,17 +17,16 @@ public class PlayerController : MonoBehaviour
 	private ScrollingTexture quad;
 	private SpriteRenderer flameLR,flameRL,flameTB,flameBT;
 	public TMP_Text healthText, planetsText;
+	public RectTransform hud; // left empty on the main menu ship, which has no HUD
 	private Vector3 pos;
 	
 	// Use this for initialization
 	void Start()
 	{
-		healthText = GameObject.Find("healthText").GetComponent<TextMeshPro>();
-		planetsText = GameObject.Find("planetsText").GetComponent<TextMeshPro>();
 		quad = GameObject.Find("Quad").GetComponent<ScrollingTexture>();
 		speed = Mathf.Sqrt(quad.speed * Time.deltaTime) * 150;
 
-		Cursor.lockState = CursorLockMode.Locked;
+		// Hidden but not locked: a browser takes the Esc key to unlock it
 		Cursor.visible = false;
 
 		flameLR = GameObject.Find("FlameLR").GetComponent<SpriteRenderer>();
@@ -38,28 +38,20 @@ public class PlayerController : MonoBehaviour
 		flameRL.enabled = false;
 		flameBT.enabled = false;
 		flameTB.enabled = false;
-
-		healthText.text = health + "%";
-		planetsText.text = "Planets collected:" + planets;
 	}
 
 	// Update is called once per frame
 	void Update ()
 	{
-		Debug.Log("Speed: " + speed);
-		
-		healthText.text = "Health: " + health + "%";
-		planetsText.text = "Colonies saved: " + planets;
-
-		
-	
 		if (health > 100)
 		{
 			health = 100;
 		}
 		
 		if(health < 100) {
-			health += 5 * (int)Time.deltaTime;
+			regen += 5 * Time.deltaTime;
+			health += (int)regen;
+			regen -= (int)regen;
 		}
 		
 		controls();
@@ -68,14 +60,44 @@ public class PlayerController : MonoBehaviour
 
 	}
 
+	// After every Update, because ScrollingTexture moves the ship as well
+	void LateUpdate()
+	{
+		if (hud == null)
+		{
+			return;
+		}
+
+		healthText.text = "Health: " + health + "%";
+		planetsText.text = "Colonies saved: " + planets;
+		hud.position = (Vector2)Camera.main.WorldToScreenPoint(this.transform.position);
+
+		// Stop the labels at the screen edges while the ship carries on
+		float margin = 20f * hud.lossyScale.x;
+		Vector2 min = Vector2.Min(textCorner(healthText, healthText.textBounds.min), textCorner(planetsText, planetsText.textBounds.min));
+		Vector2 max = Vector2.Max(textCorner(healthText, healthText.textBounds.max), textCorner(planetsText, planetsText.textBounds.max));
+		Vector2 shift = Vector2.zero;
+		shift.x = Mathf.Max(0, margin - min.x) - Mathf.Max(0, max.x + margin - Screen.width);
+		if (max.y + margin > Screen.height)
+		{
+			// No room above the ship, so go below it
+			shift.y = Camera.main.WorldToScreenPoint(GetComponent<SpriteRenderer>().bounds.min).y - margin - max.y;
+		}
+		hud.position += (Vector3)shift;
+	}
+
+	Vector2 textCorner(TMP_Text text, Vector3 corner)
+	{
+		return text.transform.TransformPoint(corner);
+	}
+
 	void limitPos()
 	{
 		pos = this.transform.position;
 
-		if (pos.x > 9.2)
-		{
-			pos.x = 9.2f;
-		}
+		// The view's width depends on the screen shape; its height never changes
+		float maxX = Camera.main.orthographicSize * Camera.main.aspect - GetComponent<SpriteRenderer>().bounds.extents.x;
+		pos.x = Mathf.Clamp(pos.x, -maxX, maxX);
 
 		if (pos.y > 4.11)
 		{
@@ -90,57 +112,16 @@ public class PlayerController : MonoBehaviour
 
 	void controls()
 	{
-		float topbtm = Input.GetAxis("Vertical") * speed;
-		float lftrgt = Input.GetAxis("Horizontal") * speed;
+		// Clamped so that diagonals aren't faster
+		Vector2 input = new Vector2(Input.GetAxis("Horizontal"), Input.GetAxis("Vertical"));
 
-		topbtm *= Time.deltaTime;
-		lftrgt *= Time.deltaTime;
-		
-		//Debug.LogFormat("Horizontal: {0}, Vertical: {1}", Input.GetAxis("Horizontal"), Input.GetAxis("Vertical"));
-			
-		transform.Translate(lftrgt, topbtm, 0);
+		transform.Translate(Vector2.ClampMagnitude(input, 1) * speed * Time.deltaTime);
 	}
 
 	void movements()
 	{
-		if (Input.GetAxis("Horizontal") > 0)
-		{
-			flameRL.enabled = false;
-			flameBT.enabled = false;
-			flameTB.enabled = false;
-			
-		}
-		else if(Input.GetAxis("Horizontal") < 0)
-		{
-			flameRL.enabled = true;
-			flameBT.enabled = false;
-			flameTB.enabled = false;
-		}
-
-		if (Input.GetAxis("Vertical") > 0)
-		{
-			flameRL.enabled = false;
-			flameBT.enabled = true;
-			flameTB.enabled = false;
-		}
-		else if(Input.GetAxis("Vertical") < 0)
-		{
-			flameRL.enabled = false;
-			flameBT.enabled = false;
-			flameTB.enabled = true;
-		}
-
-		if (Input.GetAxis("Horizontal") > 0 && Input.GetAxis("Vertical") > 0)
-		{
-			flameRL.enabled = false;
-			flameBT.enabled = true;
-			flameTB.enabled = false;
-		}
-		else if(Input.GetAxis("Horizontal") < 0 && Input.GetAxis("Vertical") < 0)
-		{
-			flameRL.enabled = true;
-			flameBT.enabled = false;
-			flameTB.enabled = true;
-		}
+		flameRL.enabled = Input.GetAxis("Horizontal") < 0;
+		flameBT.enabled = Input.GetAxis("Vertical") > 0;
+		flameTB.enabled = Input.GetAxis("Vertical") < 0;
 	}
 }

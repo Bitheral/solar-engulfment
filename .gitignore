@@ -1,0 +1,14 @@
+# Unity generated folders
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+
+# Local build log
+/webbuild.log
+
+# Commercial font, not ours to share. Keep the folder and its .meta files locally.
+/Assets/Fonts/Axiforma/
+/Assets/Fonts/Axiforma.meta

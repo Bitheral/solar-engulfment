@@ -158,7 +158,7 @@ public class QuickTeleport : MonoBehaviour {
 		obj.transform.position = destinationNode.transform.position;
 		obj.transform.rotation = destinationNode.transform.rotation;
 		if (!maintainInertia)
-			obj.GetComponent<Rigidbody> ().velocity = Vector3.zero;
+			obj.GetComponent<Rigidbody> ().linearVelocity = Vector3.zero;
 	}
 
 	IEnumerator CoolDown()

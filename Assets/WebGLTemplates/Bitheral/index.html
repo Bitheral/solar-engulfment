@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{{ PRODUCT_NAME }}}</title>
+<style>
+/* The game fills whatever it's put in: a frame on a site, full screen, or a tab of its own */
+html, body { height: 100%; margin: 0; overflow: hidden; background: #212529; color: #f7f7f2; font: 16px/1.5 system-ui, sans-serif }
+#game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none }
+#loading { position: fixed; left: 50%; bottom: 12%; width: min(240px, 60%); height: 4px; transform: translateX(-50%); border-radius: 2px; background: rgb(247 247 242 / .2); overflow: hidden; transition: opacity .3s }
+#loading i { display: block; width: 100%; height: 100%; background: #f7f7f2; transform-origin: left; transform: scaleX(0) }
+#problem { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; background: #212529 }
+[hidden] { display: none !important }
+</style>
+</head>
+<body>
+<canvas id="game" tabindex="0" aria-label="{{{ PRODUCT_NAME.replace(/&/g, '&amp;').replace(/"/g, '&quot;') }}}"></canvas>
+<div id="loading" role="progressbar" aria-label="Loading"><i></i></div>
+<p id="problem" role="alert" hidden></p>
+<script>
+(() => {
+  const canvas = document.querySelector('#game'), loading = document.querySelector('#loading'), problem = document.querySelector('#problem');
+  // The site fills its own loading ring from these. The first is sent straight away, so that it knows to wait for the rest.
+  const tell = (progress) => {
+    loading.firstElementChild.style.transform = `scaleX(${progress})`;
+    if (parent !== window) parent.postMessage({ progress }, '*');
+  };
+  const fail = (message) => { problem.textContent = message; problem.hidden = false; loading.hidden = true; tell(1); };
+  tell(0);
+
+  const build = 'Build/';
+  const config = {
+    arguments: [],
+    dataUrl: build + {{{ JSON.stringify(DATA_FILENAME) }}},
+    frameworkUrl: build + {{{ JSON.stringify(FRAMEWORK_FILENAME) }}},
+    codeUrl: build + {{{ JSON.stringify(CODE_FILENAME) }}},
+#if MEMORY_FILENAME
+    memoryUrl: build + {{{ JSON.stringify(MEMORY_FILENAME) }}},
+#endif
+#if SYMBOLS_FILENAME
+    symbolsUrl: build + {{{ JSON.stringify(SYMBOLS_FILENAME) }}},
+#endif
+    streamingAssetsUrl: 'StreamingAssets',
+    companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+    productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+    productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+    // A phone can have 3 or more pixels for each one of the page's. Drawing them all is slow, and barely shows.
+    devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+    showBanner: (message, type) => (type === 'error' ? fail(message) : console.warn(message)),
+  };
+
+  const script = document.createElement('script');
+  script.src = build + {{{ JSON.stringify(LOADER_FILENAME) }}};
+  script.onerror = () => fail('This couldn’t be downloaded. Reload the page to try again.');
+  script.onload = () => createUnityInstance(canvas, config, (progress) => tell(Math.min(progress, 0.99))).then((game) => {
+    window.game = game;
+    loading.style.opacity = 0;
+    tell(1);
+    canvas.focus();   // so that the keyboard works without a click
+  }).catch((message) => fail(String(message)));
+  document.body.append(script);
+
+  canvas.addEventListener('pointerdown', () => canvas.focus());
+  canvas.addEventListener('contextmenu', (event) => event.preventDefault());
+})();
+</script>
+</body>
+</html>
